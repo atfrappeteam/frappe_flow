@@ -22,7 +22,6 @@ from frappe.core.utils import html2text
 from frappe.utils.inplacevar import protected_inplacevar
 from frappe.utils.safe_exec import (
 	SAFE_DATA_UTILS,
-	SAFE_EXCEPTIONS,
 	SAFE_ORJSON,
 	SERVER_SCRIPT_FILE_PREFIX,
 	FrappePrintCollector,
@@ -39,6 +38,24 @@ from frappe.utils.safe_exec import (
 	safer_get_meta,
 	safer_log_error,
 )
+
+try:
+	from frappe.utils.safe_exec import SAFE_EXCEPTIONS
+except ImportError:
+	SAFE_EXCEPTIONS = (
+		"ValidationError",
+		"PermissionError",
+		"DoesNotExistError",
+		"DuplicateEntryError",
+		"TimestampMismatchError",
+		"MandatoryError",
+		"LinkValidationError",
+		"InvalidStatusError",
+		"LinkExistsError",
+		"DataError",
+		"OutgoingEmailError",
+		"Redirect",
+	)
 from RestrictedPython import safe_globals
 
 

@@ -25,7 +25,6 @@ from frappe.utils.safe_exec import (
 	SERVER_SCRIPT_FILE_PREFIX,
 	FrappePrintCollector,
 	NamespaceDict,
-	_compile_code,
 	_getattr_for_safe_exec,
 	_getitem,
 	_write,
@@ -37,6 +36,14 @@ from frappe.utils.safe_exec import (
 	safer_get_meta,
 	safer_log_error,
 )
+
+try:
+	from frappe.utils.safe_exec import _compile_code
+except ImportError:
+	from RestrictedPython import compile_restricted
+
+	def _compile_code(script: str, filename: str = "<string>"):
+		return compile_restricted(script, filename=filename, mode="exec")
 
 try:
 	from frappe.utils.safe_exec import SAFE_ORJSON

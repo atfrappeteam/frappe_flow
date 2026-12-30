@@ -48,12 +48,20 @@ except ImportError:
 try:
 	from frappe.utils.safe_exec import SAFE_ORJSON
 except ImportError:
-	import orjson
+	try:
+		import orjson
 
-	SAFE_ORJSON = {
-		"loads": orjson.loads,
-		"dumps": orjson.dumps,
-	}
+		SAFE_ORJSON = {
+			"loads": orjson.loads,
+			"dumps": orjson.dumps,
+		}
+	except ImportError:
+		import json
+
+		SAFE_ORJSON = {
+			"loads": json.loads,
+			"dumps": json.dumps,
+		}
 
 try:
 	from frappe.utils.safe_exec import SAFE_EXCEPTIONS

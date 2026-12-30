@@ -56,5 +56,5 @@ def _rename_ai_to_flow():
 
 	# Workspaces are pure JSON config; drop the old ones so sync recreates them as Flow.
 	for ws in ("Workspace", "Workspace Sidebar"):
-		if frappe.db.exists(ws, "AI"):
+		if frappe.db.exists("DocType", ws) and frappe.db.exists(ws, "AI"):
 			frappe.delete_doc(ws, "AI", force=True, ignore_permissions=True)

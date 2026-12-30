@@ -32,7 +32,8 @@
    "description": "When role is 'tool', the assistant tool_call.id this result answers.",
    "fieldname": "tool_call_id",
    "fieldtype": "Data",
-   "label": "Tool Call ID"
+   "label": "Tool Call ID",
+   "length": 1000
   },
   {
    "description": "When role is 'assistant', the list of tool calls the model requested.",

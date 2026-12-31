@@ -66,7 +66,7 @@ except ImportError:
 try:
 	from frappe.utils.safe_exec import SAFE_EXCEPTIONS
 except ImportError:
-	SAFE_EXCEPTIONS = (
+	_EXCEPTION_NAMES = (
 		"ValidationError",
 		"PermissionError",
 		"DoesNotExistError",
@@ -80,6 +80,11 @@ except ImportError:
 		"OutgoingEmailError",
 		"Redirect",
 	)
+	SAFE_EXCEPTIONS = {
+		name: getattr(frappe, name)
+		for name in _EXCEPTION_NAMES
+		if hasattr(frappe, name)
+	}
 from RestrictedPython import safe_globals
 
 

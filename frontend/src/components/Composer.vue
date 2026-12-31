@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, nextTick } from "vue";
+import { ref, computed, watch, nextTick, onBeforeUnmount } from "vue";
 import PanelDropdown from "./PanelDropdown.vue";
 import AttachmentChip from "./AttachmentChip.vue";
 import { Button, FeatherIcon } from "@/lib/ui";
@@ -38,6 +38,13 @@ const text = ref("");
 const el = ref(null);
 const fileInput = ref(null);
 const dragging = ref(false);
+const listening = ref(false);
+
+const SpeechRecognition =
+	typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
+const speechSupported = Boolean(SpeechRecognition);
+let recognition = null;
+let baseText = "";
 
 const inputDisabled = computed(
 	() => !loaded.value || sending.value || paused.value || needsSetup.value
@@ -58,10 +65,54 @@ const placeholder = computed(() => {
 
 function submit() {
 	if (!canSend.value) return;
+	stopListening();
 	send(text.value);
 	text.value = "";
 	nextTick(resize);
 }
+
+function stopListening() {
+	if (recognition && listening.value) {
+		recognition.stop();
+	}
+	listening.value = false;
+}
+
+function toggleVoice() {
+	if (!SpeechRecognition || inputDisabled.value) return;
+	if (listening.value) {
+		stopListening();
+		return;
+	}
+
+	recognition = new SpeechRecognition();
+	recognition.continuous = true;
+	recognition.interimResults = true;
+	recognition.lang = document.documentElement.lang || "en-US";
+	baseText = text.value ? `${text.value.trimEnd()} ` : "";
+
+	recognition.onresult = (e) => {
+		let transcript = "";
+		for (let i = 0; i < e.results.length; i++) {
+			transcript += e.results[i][0].transcript;
+		}
+		text.value = baseText + transcript;
+		nextTick(resize);
+	};
+
+	recognition.onerror = () => {
+		listening.value = false;
+	};
+
+	recognition.onend = () => {
+		listening.value = false;
+	};
+
+	listening.value = true;
+	recognition.start();
+}
+
+onBeforeUnmount(stopListening);
 
 function pickFiles() {
 	fileInput.value?.click();
@@ -205,6 +256,23 @@ watch(focusTick, () => nextTick(() => el.value?.focus()));
 			</PanelDropdown>
 
 			<span class="flex-1"></span>
+
+			<!-- voice to text -->
+			<button
+				v-if="speechSupported"
+				type="button"
+				class="flex h-7 w-7 items-center justify-center rounded-md transition-colors disabled:cursor-default disabled:opacity-40"
+				:class="
+					listening
+						? 'animate-pulse bg-surface-red-2 text-ink-red-3'
+						: 'text-ink-gray-6 hover:bg-surface-gray-2'
+				"
+				:disabled="inputDisabled"
+				:title="listening ? __('Stop listening') : __('Voice input')"
+				@click="toggleVoice"
+			>
+				<FeatherIcon name="mic" class="h-4 w-4" />
+			</button>
 
 			<Button
 				v-if="sending"

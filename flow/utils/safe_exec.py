@@ -146,7 +146,6 @@ def _permissioned_get_list(doctype, *args, **kwargs):
 		doctype,
 		*args,
 		ignore_permissions=False,
-		ignore_user_permissions=False,
 		user=frappe.session.user,
 		**kwargs,
 	)
